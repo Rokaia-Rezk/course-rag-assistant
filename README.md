@@ -1,3 +1,4 @@
+
 # 📚 Course RAG Assistant
 
 A Retrieval-Augmented Generation (RAG) web app that answers questions grounded in my own course
