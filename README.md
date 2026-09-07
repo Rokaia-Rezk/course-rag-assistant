@@ -1,4 +1,3 @@
-
 # 📚 Course RAG Assistant
 
 A Retrieval-Augmented Generation (RAG) web app that answers questions grounded in my own course
@@ -213,11 +212,11 @@ than an all-or-nothing rule, or switching to a slightly larger local model if ha
 
 **Backend API — Swagger docs:**
 
-*(TODO: add `screenshots/swagger-docs.png` — open `http://localhost:8000/docs`, take a screenshot, save it there.)*
+![Swagger docs](screenshots/swagger-docs.png)
 
 **Notebook — evaluation table (Section 2.6):**
 
-*(TODO: add `screenshots/notebook-evaluation-table.png` — screenshot the `eval_df` output in the notebook.)*
+![Notebook evaluation table](screenshots/notebook-evaluation-table.png)
 
 ## Notes
 
