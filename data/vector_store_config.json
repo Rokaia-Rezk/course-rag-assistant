@@ -1,0 +1,12 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "ollama_model": "llama3.2",
+  "chunk_size": 500,
+  "chunk_overlap": 75,
+  "persist_directory": "../data/vector_store",
+  "source_files": [
+    "Agentic_AI_pptx.pdf",
+    "LLM_architecture.pdf",
+    "RAG_Fundamentals_pptx.pdf"
+  ]
+}

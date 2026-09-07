@@ -1,0 +1,229 @@
+# 📚 Course RAG Assistant
+
+A Retrieval-Augmented Generation (RAG) web app that answers questions grounded in my own course
+material — built as a graduation project (Level 2 Summer Training, Core Track).
+
+## Overview
+
+- **Domain:** Course slide decks (LLM architecture, Agentic AI, RAG fundamentals) — "chat with my own lecture notes."
+- **Pipeline:** PDF slides → chunking → embeddings → Chroma vector store → retrieval → local Ollama LLM (`llama3.2`) → grounded, cited answer.
+- **Track:** Core (text-only). No CV/YOLO component.
+
+## Architecture
+
+```
+ PDF slides (3 decks, 196 pages)
+        |
+        v
+ notebooks/rag_pipeline.ipynb
+   - chunk (RecursiveCharacterTextSplitter, size=500, overlap=75)
+   - embed (sentence-transformers/all-MiniLM-L6-v2)
+        |
+        v
+ Chroma vector store (persisted to data/vector_store/)
+        |
+        v
+ backend/  (FastAPI: /health, /query)
+   - retrieval.py  -> loads vector store once at startup, similarity search
+   - generation.py -> builds grounded prompt, calls local Ollama (llama3.2)
+        ^
+        |  JSON over HTTP
+        v
+ frontend/ (Streamlit chat UI)
+   - user asks a question -> shows answer + cited source (file, page)
+```
+
+## Tech Stack
+
+- **Notebook / pipeline:** Python, LangChain, pypdf, sentence-transformers, ChromaDB
+- **LLM:** Ollama (local), model: `llama3.2`
+- **Backend:** FastAPI, Pydantic, pytest
+- **Frontend:** Streamlit
+- **Vector DB:** Chroma (persisted to disk)
+
+## Project Structure
+
+```
+rag-assistant-project/
+├── data/
+│   ├── raw/                    # source PDFs
+│   ├── vector_store/           # persisted Chroma DB (built by the notebook)
+│   ├── vector_store_config.json
+│   └── evaluation_results.csv
+├── notebooks/
+│   └── rag_pipeline.ipynb      # Phase 2: full pipeline + evaluation
+├── backend/                    # FastAPI app
+├── frontend/                   # Streamlit app
+├── .gitignore
+└── README.md                   # you are here
+```
+
+## Domain & Data
+
+3 PDF slide decks (converted from course `.pptx` decks), **196 pages total**, all natively
+text-extractable (no OCR needed):
+
+| File | Pages | Covers |
+|---|---|---|
+| `LLM_architecture.pdf` | 57 | Tokenization, transformers, attention, KV cache, GQA, LLaMA, prompting |
+| `Agentic_AI_pptx.pdf` | 21 | Automation vs. agentic AI, the agent loop, tools, memory, planning, frameworks, guardrails |
+| `RAG_Fundamentals_pptx.pdf` | 118 | Fine-tuning vs. RAG, chunking, embeddings, vector databases, retrieval & prompting |
+
+## Setup & Run — Notebook
+
+```bash
+cd rag-assistant-project
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install jupyter pandas numpy chromadb sentence-transformers pypdf langchain langchain-community \
+            langchain-chroma langchain-huggingface langchain-ollama langchain-text-splitters python-dotenv
+ollama pull llama3.2
+jupyter notebook notebooks/rag_pipeline.ipynb
+```
+
+Run all cells top to bottom. This builds `data/vector_store/` and `data/vector_store_config.json`,
+which the backend loads directly.
+
+## Setup & Run — Backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# Make sure VECTOR_STORE_DIR=../data/vector_store (relative to the backend/ folder)
+uvicorn app.main:app --reload
+```
+
+Open `http://localhost:8000/docs` to test `/query` from the Swagger UI.
+
+Run tests:
+
+```bash
+pytest
+```
+
+## Setup & Run — Frontend
+
+```bash
+cd frontend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+streamlit run app.py
+```
+
+Open `http://localhost:8501`.
+
+## Environment Variables
+
+| Location | Variable | Description | Default |
+|---|---|---|---|
+| backend/.env | `VECTOR_STORE_DIR` | Path to the persisted Chroma store | `../data/vector_store` |
+| backend/.env | `EMBEDDING_MODEL` | HuggingFace embedding model name | `sentence-transformers/all-MiniLM-L6-v2` |
+| backend/.env | `OLLAMA_MODEL` | Local Ollama model used for generation | `llama3.2` |
+| backend/.env | `RETRIEVAL_K` | Number of chunks retrieved per query | `3` |
+| backend/.env | `CORS_ORIGINS` | Allowed frontend origin | `http://localhost:8501` |
+| frontend/.env | `API_BASE_URL` | Backend base URL | `http://localhost:8000` |
+
+## API Reference
+
+### `GET /health`
+
+```bash
+curl http://localhost:8000/health
+```
+
+```json
+{"status": "ok"}
+```
+
+### `POST /query`
+
+```bash
+curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is the agent loop?"}'
+```
+
+```json
+{
+  "answer": "The agent loop is a cycle of four stages: PERCEIVE, REASON, ACT, and OBSERVE. It is a reasoning loop that every agentic system, regardless of complexity, runs until the goal is met. (Agentic_AI_pptx.pdf p.4)",
+  "sources": ["Agentic_AI_pptx.pdf p.4", "Agentic_AI_pptx.pdf p.4", "Agentic_AI_pptx.pdf p.4"]
+}
+```
+
+## Evaluation Results
+
+Full table in `data/evaluation_results.csv` (generated by notebook Section 2.6). Summary of all 10 test questions:
+
+| # | Question | Retrieved Source | Correct? |
+|---|---|---|---|
+| 1 | What is the agent loop? | Agentic_AI_pptx.pdf p.4 | ✅ True |
+| 2 | Difference between automation and agentic AI? | Agentic_AI_pptx.pdf p.3 | ✅ True |
+| 3 | What is KV cache and why does it matter? | LLM_architecture.pdf p.43 | ✅ True |
+| 4 | What is Grouped Query Attention? | LLM_architecture.pdf p.47 | ✅ True |
+| 5 | Short-term vs. long-term memory in an agent? | Agentic_AI_pptx.pdf p.6 | ✅ True |
+| 6 | Fixed-size vs. recursive chunking — when to choose which? | RAG_Fundamentals_pptx.pdf p.71 | ⚠️ Partial (answered reasonably, then contradicted itself with "I don't know" in the same response) |
+| 7 | What does the ReAct planning strategy do? | Agentic_AI_pptx.pdf p.7 | ✅ True |
+| 8 | Difference between CrewAI and AutoGen? | Agentic_AI_pptx.pdf p.10 | ❌ False (retrieval was correct — p.10 has the actual comparison table — but the model answered "I don't know" anyway) |
+| 9 | What is a vector database used for in RAG? | RAG_Fundamentals_pptx.pdf p.41 | ❌ False (same pattern — correct page retrieved, model still refused to answer) |
+| 10 | Common guardrails for keeping agents safe? | Agentic_AI_pptx.pdf p.17 | ✅ True |
+
+**Score: 7/10 fully correct, 1 partial/self-contradictory, 2 retrieval-correct-but-refused.**
+
+### Failure cases observed
+
+Questions 8 and 9 revealed a **retrieval-vs-generation gap**: the vector store correctly retrieved
+the exact page containing the answer (e.g. the CrewAI/AutoGen comparison table on
+`Agentic_AI_pptx.pdf p.10`), but the local `llama3.2` model still answered "I don't know," failing
+to extract the answer from tabular/structured content in front of it. Question 6 showed a related
+inconsistency: the model gave a reasonable answer, then contradicted itself with "I don't know" at
+the end of the same response.
+
+Importantly, this is **not a faithfulness/hallucination problem** — across all 10 questions the
+model never fabricated an answer not supported by the retrieved context, which is exactly what the
+strict grounding instruction in the prompt (`"Answer using ONLY the context below... if the answer
+isn't there, say I don't know"`) was designed to prevent. The failure mode observed is the opposite:
+**over-refusal** on harder-to-parse content (tables, dense bullet lists), likely because the local
+model (a small model, running on CPU without a dedicated GPU) is conservative when it isn't
+confident it has fully understood structured content.
+
+**Possible mitigations to try:** lowering `k` to reduce noisy competing chunks in the context,
+softening the refusal instruction to "answer if the information is present, even partially" rather
+than an all-or-nothing rule, or switching to a slightly larger local model if hardware allows.
+
+## Screenshots
+
+**Chat UI — all 10 evaluation questions:**
+
+![Q1: What is the agent loop?](screenshots/01-chat-agent-loop.png)
+![Q2: Automation vs. agentic AI](screenshots/02-chat-automation-vs-agentic.png)
+![Q3: KV cache](screenshots/03-chat-kv-cache.png)
+![Q4: Grouped Query Attention](screenshots/04-chat-grouped-query-attention.png)
+![Q5: Short-term vs. long-term memory](screenshots/05-chat-memory.png)
+![Q6: Fixed-size vs. recursive chunking](screenshots/06-chat-chunking.png)
+![Q7: ReAct planning strategy](screenshots/07-chat-react.png)
+![Q8: CrewAI vs. AutoGen (retrieval-correct but model refused — see Failure cases above)](screenshots/08-chat-crewai-autogen.png)
+![Q9: Vector database in RAG (same refusal pattern as Q8)](screenshots/09-chat-vector-database.png)
+![Q10: Guardrails for agent safety](screenshots/10-chat-guardrails.png)
+
+**Backend API — Swagger docs:**
+
+*(TODO: add `screenshots/swagger-docs.png` — open `http://localhost:8000/docs`, take a screenshot, save it there.)*
+
+**Notebook — evaluation table (Section 2.6):**
+
+*(TODO: add `screenshots/notebook-evaluation-table.png` — screenshot the `eval_df` output in the notebook.)*
+
+## Notes
+
+- Extended Track (CV/YOLO) not attempted — this domain (course slides) has no image dataset.
+- The vector store folder is excluded from git via `.gitignore` since it can be rebuilt from the
+  notebook; the raw PDFs are small enough to commit directly.
+- Common pitfall hit and fixed during development: the backend's `.env` initially pointed
+  `VECTOR_STORE_DIR` at a non-existent local `./data/vector_store` folder inside `backend/`
+  instead of the shared `../data/vector_store` the notebook actually writes to — worth double
+  checking this path if `/query` returns a 500 error after a fresh setup.

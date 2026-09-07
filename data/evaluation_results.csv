@@ -1,0 +1,30 @@
+question,retrieved_sources,answer,correct?
+What is the difference between automation and agentic AI?,Agentic_AI_pptx.pdf p.3; Agentic_AI_pptx.pdf p.3,"According to the provided material, the main difference between automation and agentic AI is:
+
+* Automation follows a predefined path and is based on pattern-matching triggers, whereas agentic AI sets its own path and plans steps toward a goal dynamically, reasoning over context and choosing which tools to call and when.
+
+(Source: Agentic_AI_pptx.pdf, p.3)",
+What are the four steps in the agent loop?,Agentic_AI_pptx.pdf p.7; Agentic_AI_pptx.pdf p.7,"I don't know based on the provided material. The context only provides three planning strategies (ReAct, Reflection, and Plan-and-Execute), but it does not explicitly describe the four steps in the agent loop.",
+What is KV cache and why does it matter?,LLM_architecture.pdf p.43; LLM_architecture.pdf p.43,"KV Cache is a caching mechanism used in LLMs to store frequently accessed key-value pairs. It matters because it reduces redundant computation per generated token, leading to faster token generation, especially over long sequences, and better overall inference efficiency. (LLM_architecture.pdf, p.43)",
+What is Grouped Query Attention?,LLM_architecture.pdf p.47; LLM_architecture.pdf p.47,"Grouped Query Attention is a type of attention mechanism that allows multiple query heads to share a smaller number of key/value heads, acting as a middle ground between Multi-Head Attention (MHA) and Multi-Query Attention (MQA). (LLM_architecture.pdf, p.47)",
+What's the difference between short-term and long-term memory in an agent?,Agentic_AI_pptx.pdf p.6; Agentic_AI_pptx.pdf p.6,"According to the context, the main difference between short-term and long-term memory in an agent is:
+
+- Short-term memory (working memory) lives inside the context window for the current run and holds the current plan, recent tool results, and scratch notes. It is cheap, fast, but bounded by context length and is lost when the session ends (unless persisted).
+- Long-term memory is stored externally (e.g., vector DB, file, database, or key-value store) and holds facts, past interactions, and learned preferences. It can be retrieved selectively via search or embeddings when relevant.
+
+(Source: Agentic_AI_pptx.pdf, p.6)",
+"Why might I choose fixed-size chunking over recursive chunking, or vice versa?",RAG_Fundamentals_pptx.pdf p.71; RAG_Fundamentals_pptx.pdf p.71,"Based on the provided material, it seems that the choice between fixed-size chunking and recursive chunking depends on the specific requirements of the search task. However, the text doesn't explicitly state the advantages and disadvantages of each approach.
+
+That being said, the text does mention that search precision can be improved by using small chunks, and generation context can be improved by using large chunks. This suggests that the choice between fixed-size chunking and recursive chunking might depend on the trade-off between these two factors.
+
+I don't know based on the provided material.",
+What does the ReAct planning strategy do?,Agentic_AI_pptx.pdf p.7; Agentic_AI_pptx.pdf p.7,"According to the context, the ReAct planning strategy is described as ""Reason + Act, interleaved"" (Agentic_AI_pptx.pdf, p.7). It is also described as ""Think one step, act, observe, think again"" and is stated to be a ""Simple, transparent, good default for tool-heavy tasks"".",
+What is the difference between CrewAI and AutoGen?,Agentic_AI_pptx.pdf p.10; Agentic_AI_pptx.pdf p.10,I don't know based on the provided material.,
+What is a vector database used for in RAG?,RAG_Fundamentals_pptx.pdf p.41; RAG_Fundamentals_pptx.pdf p.41,I don't know based on the provided material.,
+What are common guardrails for keeping agents safe?,Agentic_AI_pptx.pdf p.17; Agentic_AI_pptx.pdf p.17,"According to the provided material, the common guardrails for keeping agents safe are:
+
+1. Human-in-the-loop (Require approval before high-stakes or irreversible actions, [Agentic_AI_pptx.pdf, p.17])
+2. Bounded iterations (Cap the number of loop turns / tool calls so a stuck agent can't run forever, [Agentic_AI_pptx.pdf, p.17])
+3. Scoped tool access (Give each agent only the tools and data it needs — least-privilege by design, [Agentic_AI_pptx.pdf, p.17])
+4. Structured output & validation (Force tool calls through a schema; reject and retry malformed calls, [Agentic_AI_pptx.pdf, p.17])
+5. Observability & logging (not explicitly listed as a guardrail, but rather as a feature to monitor and understand agent behavior, [Agentic_AI_pptx.pdf, p.17])",

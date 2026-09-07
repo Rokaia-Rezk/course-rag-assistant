@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+.ipynb_checkpoints/
+
+# Vector store can be large -- rebuild from the notebook instead of committing it.
+# If yours ends up small (a handful of MB), you can remove this line and commit it.
+backend/data/vector_store/
+data/vector_store/
+
+# Raw corpus -- keep small corpora committed; exclude here only if yours grows large.
+# (this project's 3 course PDFs are small, so they're intentionally NOT excluded)
