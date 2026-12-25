@@ -32,7 +32,7 @@ def build_context(retrieved) -> tuple[str, list[str]]:
     sources = []
     for doc, _score in retrieved:
         src = os.path.basename(doc.metadata.get("source", "?"))
-        page = doc.metadata.get("page", "?")
+        page = doc.metadata.get("page_label", "?")
         label = f"{src} p.{page}"
         sources.append(label)
         lines.append(f"[{label}]\n{doc.page_content}")
